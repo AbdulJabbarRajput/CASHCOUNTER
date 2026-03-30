@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cash Counter & Change Return</title>
+    <style>
+        /* CSS is now inside the HTML file */
+        body { font-family: 'Segoe UI', sans-serif; background-color: #e3e9f2; display: flex; justify-content: center; padding-top: 50px; margin: 0; }
+        .container { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 400px; text-align: center; }
+        .input-section { text-align: left; margin-bottom: 20px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; color: #34495e; }
+        input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #dcdde1; border-radius: 6px; box-sizing: border-box; font-size: 1rem; }
+        button { width: 100%; background-color: #27ae60; color: white; border: none; padding: 12px; border-radius: 6px; font-size: 1rem; font-weight: bold; cursor: pointer; }
+        .error { color: #e74c3c; margin-bottom: 10px; font-weight: bold; }
+        .result-section { margin-top: 20px; border-top: 2px solid #f1f2f6; padding-top: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 10px; border-bottom: 1px solid #f1f2f6; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Cash Counter</h1>
+        <div class="input-section">
+            <label>Total Bill Amount:</label>
+            <input type="number" id="billAmount" placeholder="Enter bill amount">
+            <label>Cash Received:</label>
+            <input type="number" id="cashReceived" placeholder="Enter cash received">
+            <button onclick="calculateChange()">Calculate Change</button>
+        </div>
+        <div id="error-msg" class="error"></div>
+        <div id="result-section" class="result-section" style="display: none;">
+            <h3>Total Change: <span id="totalChange">0</span></h3>
+            <table>
+                <thead>
+                    <tr><th>Denomination</th><th>No. of Notes</th></tr>
+                </thead>
+                <tbody id="denomination-table"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // JavaScript is now inside the HTML file
+        function calculateChange() {
+            const bill = parseFloat(document.getElementById("billAmount").value);
+            const cash = parseFloat(document.getElementById("cashReceived").value);
+            const errorDiv = document.getElementById("error-msg");
+            const resultSection = document.getElementById("result-section");
+            const tableBody = document.getElementById("denomination-table");
+            const totalChangeSpan = document.getElementById("totalChange");
+
+            errorDiv.innerText = "";
+            resultSection.style.display = "none";
+            tableBody.innerHTML = "";
+
+            if (isNaN(bill) || isNaN(cash) || bill <= 0) {
+                errorDiv.innerText = "Please enter valid amounts.";
+                return;
+            }
+            if (cash < bill) {
+                errorDiv.innerText = "Cash received is less than the bill!";
+                return;
+            }
+
+            let changeAmount = cash - bill;
+            totalChangeSpan.innerText = "$" + changeAmount.toFixed(2);
+            
+            const denominations = [100, 50, 20, 10, 5, 1];
+            let remaining = Math.floor(changeAmount);
+
+            denominations.forEach(note => {
+                const count = Math.floor(remaining / note);
+                if (count > 0) {
+                    remaining %= note;
+                    const row = `<tr><td>$${note}</td><td><strong>x ${count}</strong></td></tr>`;
+                    tableBody.innerHTML += row;
+                }
+            });
+            resultSection.style.display = "block";
+        }
+    </script>
+</body>
+</html>
